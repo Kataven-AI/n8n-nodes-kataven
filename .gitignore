@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.test-dist/
+*.tsbuildinfo
+.env
+.env.*
+*.tgz
+.DS_Store

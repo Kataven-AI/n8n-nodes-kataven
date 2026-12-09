@@ -1,0 +1,64 @@
+{
+  "name": "n8n-nodes-kataven",
+  "version": "0.1.0",
+  "description": "Kataven voice AI agents in n8n: start workflows when a call starts, ends, is analyzed, is transferred, reaches voicemail or has its outcome saved; start outbound calls and look up calls.",
+  "license": "MIT",
+  "author": {
+    "name": "Kataven",
+    "email": "support@kataven.ai"
+  },
+  "homepage": "https://docs.kataven.ai/guides/integrations-and-automations",
+  "bugs": {
+    "url": "https://github.com/Kataven-AI/n8n-nodes-kataven/issues",
+    "email": "support@kataven.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kataven-AI/n8n-nodes-kataven.git"
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "kataven",
+    "voice-ai",
+    "voice-agent",
+    "phone-calls"
+  ],
+  "engines": {
+    "node": ">=20.15"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "node scripts/clean.js",
+    "build": "node scripts/clean.js dist && tsc -p tsconfig.json && node scripts/copy-assets.js",
+    "build:test": "node scripts/clean.js .test-dist && tsc -p tsconfig.test.json",
+    "test": "npm run build:test && node --test .test-dist/test/*.test.cjs",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "scan": "npm run build && npx --yes @n8n/scan-community-package@1.6.0 .",
+    "prepublishOnly": "npm run lint && npm test && npm run build"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/KatavenApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Kataven/Kataven.node.js",
+      "dist/nodes/KatavenTrigger/KatavenTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.4.3",
+    "@types/node": "^22.0.0",
+    "eslint": "9.39.4",
+    "n8n-workflow": "^2.0.0",
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}

@@ -1,0 +1,50 @@
+# Publishes n8n-nodes-kataven to npm with a provenance statement, which n8n's
+# Creator Portal requires for verified nodes (since 2026-05-01).
+#
+# Runs only when a GitHub release is published or when started by hand
+# (Actions → Publish to npm → Run workflow). Never on a push.
+#
+# Auth, either:
+#   - a granular npm token in the repository secret NPM_TOKEN (needed for the
+#     first publish, while the package doesn't exist on npm yet);
+#   - or npm trusted publishing (OIDC, no stored token; recommended after the
+#     first publish): npmjs.com → n8n-nodes-kataven → Settings → Trusted
+#     publishing → GitHub Actions: this repository, workflow "publish.yml".
+# package.json "repository.url" must name this repository for provenance.
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Release tag matches package.json version
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: test "v$(node -p "require('./package.json').version")" = "$RELEASE_TAG"
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
